@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RetailMax | Inventario perpetuo</title>
+  <link rel="icon" href="/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/estilos.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <aside class="lateral">
+    <div class="marca"><span class="logo" aria-hidden="true">R</span><div><strong>RetailMax</strong><small>Inventario perpetuo</small></div></div>
+    <nav id="menu" aria-label="Secciones">
+      <a href="#panel">Panel</a>
+      <a href="#venta">Punto de venta</a>
+      <a href="#inventario">Inventario</a>
+      <a href="#reposicion">Reposición</a>
+      <a href="#conteo">Conteo</a>
+      <a href="#movimientos">Movimientos</a>
+    </nav>
+    <p class="aviso">Datos de ejemplo. SAP Retail y el POS están simulados.</p>
+  </aside>
+  <div class="principal">
+    <header>
+      <h1 id="titulo">Panel</h1>
+      <div class="controles">
+        <span id="uf" class="chip" title="Valor de la Unidad de Fomento">UF: consultando</span>
+        <label>Tienda <select id="tienda"></select></label>
+        <button id="enlace" type="button" class="boton claro" aria-pressed="false">Conectado</button>
+      </div>
+    </header>
+    <main id="vista" tabindex="-1" aria-live="polite"></main>
+  </div>
+  <div id="avisos" role="status"></div>
+  <noscript>Esta aplicación necesita JavaScript.</noscript>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "retailmax-inventario-mvp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MVP académico de inventario perpetuo: API, base de datos y front, sin dependencias",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test",
+    "pos": "node scripts/pos.js"
+  }
+}

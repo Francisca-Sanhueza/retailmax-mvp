@@ -6,7 +6,7 @@ const base = `http://localhost:${Number(process.env.PORT) || 3000}`;
 const veces = Math.min(Math.max(Number(process.argv[2]) || 10, 1), 500);
 
 const pedir = async (ruta, cuerpo) => {
-  const r = await fetch(base + ruta, cuerpo && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) });
+  const r = await fetch(base + ruta, cuerpo && { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Perfil': 'ti' }, body: JSON.stringify(cuerpo) });
   return { ok: r.ok, datos: await r.json() };
 };
 

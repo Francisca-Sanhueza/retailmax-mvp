@@ -18,10 +18,13 @@
       <a href="#inventario"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9"/></svg><span>Inventario</span></a>
       <a href="#reposicion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19h.01M17 19h.01"/></svg><span>Reposición</span></a>
       <a href="#conteo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H5v16h14V5h-4M8.5 14l2.5 2.5 4.5-5"/></svg><span>Conteo</span></a>
+      <a href="#demanda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M4 19V5M7 15l4-5 3 3 5-7"/></svg><span>Demanda</span></a>
+      <a href="#sap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 8a8 8 0 0 0-14-3L4 7M4 3v4h4M4 16a8 8 0 0 0 14 3l2-2M20 21v-4h-4"/></svg><span>SAP y robot</span></a>
       <a href="#movimientos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span>Movimientos</span></a>
+      <a href="#auditoria"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4"/></svg><span>Auditoría</span></a>
     </nav>
     <div class="pie">
-      <p>Datos de ejemplo. SAP Retail y el POS están simulados.</p>
+      <p>Datos de ejemplo. SAP Retail, el POS y el robot están simulados.</p>
       <button id="reiniciar" type="button">Reiniciar datos de ejemplo</button>
     </div>
   </aside>
@@ -30,6 +33,7 @@
       <div><h1 id="titulo">Panel</h1><p id="bajada"></p></div>
       <div class="controles">
         <span id="uf" class="chip" title="Valor de la Unidad de Fomento">UF: consultando</span>
+        <label>Perfil <select id="perfil"></select></label>
         <label>Tienda <select id="tienda"></select></label>
         <button id="enlace" type="button" class="enlace" aria-pressed="false">En línea</button>
       </div>

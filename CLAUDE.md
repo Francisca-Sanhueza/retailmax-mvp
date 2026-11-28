@@ -36,5 +36,5 @@ npm run pos    # punto de venta simulado, con el servidor en marcha
 
 | Excepción | Motivo | Responsable | Vence |
 | --- | --- | --- | --- |
-| Sin autenticación | Solo escucha en el equipo local | Equipo del proyecto | Antes de publicarlo en internet |
+| Sin autenticación (los perfiles se eligen sin contraseña) | Solo escucha en el equipo local | Equipo del proyecto | Antes de publicarlo en internet |
 | Sin HTTPS ni HSTS | Tráfico local | Equipo del proyecto | Antes de publicarlo en internet |

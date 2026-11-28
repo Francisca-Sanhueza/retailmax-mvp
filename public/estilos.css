@@ -14,12 +14,12 @@ p { margin: 0; }
 svg { display: block; }
 
 /* Menú */
-.lateral { background: linear-gradient(180deg, var(--azul), #0f2c49); color: var(--blanco); padding: 24px 16px; display: flex; flex-direction: column; gap: 28px; position: sticky; top: 0; height: 100vh; }
+.lateral { background: linear-gradient(180deg, var(--azul), #0f2c49); color: var(--blanco); padding: 20px 16px; display: flex; flex-direction: column; gap: 20px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
 .marca { display: flex; gap: 12px; align-items: center; padding: 0 6px; }
 .marca strong { font-size: 17px; }
 .marca small { display: block; color: #b9c6d6; font-size: 12px; }
-nav { display: grid; gap: 4px; }
-nav a { display: flex; gap: 12px; align-items: center; color: #d5deea; text-decoration: none; padding: 11px 14px; border-radius: 10px; }
+nav { display: grid; gap: 2px; }
+nav a { display: flex; gap: 12px; align-items: center; color: #d5deea; text-decoration: none; padding: 9px 14px; border-radius: 10px; }
 nav a:hover { background: rgb(255 255 255 / 8%); }
 nav a[aria-current="page"] { background: var(--oro); color: var(--azul); font-weight: 600; }
 nav svg, .icono svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
@@ -62,6 +62,16 @@ input[type="search"] { width: min(340px, 100%); }
 .tarjeta { padding: 24px; min-width: 0; }
 .destacado { display: flex; flex-wrap: wrap; gap: 18px; justify-content: space-between; align-items: center; padding: 24px 28px; border-radius: 18px; background: linear-gradient(115deg, var(--azul), var(--azul2)); color: #d5deea; box-shadow: var(--sombra); }
 .destacado h2 { color: var(--blanco); font-size: 24px; }
+.botones { display: flex; flex-wrap: wrap; gap: 10px; }
+.destacado .boton.claro { background: transparent; color: var(--blanco); border-color: rgb(255 255 255 / 40%); }
+.destacado .boton.claro:hover:not(:disabled) { background: rgb(255 255 255 / 10%); }
+h3 { margin: 0 0 8px; font-size: 15px; color: var(--azul); }
+.mitades { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.detalle { color: var(--gris); font-size: 12px; word-break: break-word; }
+.lista li.alerta { flex-wrap: wrap; }
+.lista li.alerta select { font-size: 13px; padding: 6px 8px; }
+.carro .barra h2 { font-size: 19px; }
+.carro .boton.claro.ancho { margin-top: 10px; font-size: 13px; }
 .cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .cifra { padding: 18px 20px; display: grid; gap: 2px; }
 .icono { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: var(--oro-suave); color: var(--oro-texto); margin-bottom: 8px; }
@@ -105,9 +115,9 @@ small { display: block; color: var(--gris); font-size: 12px; }
 .lista li:last-child { border-bottom: 0; }
 
 .estado { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
-.estado.ok, .estado.recibida { background: var(--verde-suave); color: var(--verde); }
-.estado.reponer, .estado.en_camino { background: var(--oro-suave); color: var(--oro-texto); }
-.estado.quiebre { background: var(--rojo-suave); color: var(--rojo); }
+.estado.ok, .estado.recibida, .estado.resuelta, .estado.permitido { background: var(--verde-suave); color: var(--verde); }
+.estado.reponer, .estado.en_camino, .estado.rechazado { background: var(--oro-suave); color: var(--oro-texto); }
+.estado.quiebre, .estado.abierta, .estado.denegado { background: var(--rojo-suave); color: var(--rojo); }
 .estado.exceso { background: #e4ebf5; color: var(--azul2); }
 
 /* Venta */
@@ -140,13 +150,13 @@ small { display: block; color: var(--gris); font-size: 12px; }
   .producto, .boton, nav a { transition: background-color .15s, transform .15s, box-shadow .15s, border-color .15s; }
 }
 @media (max-width: 1100px) {
-  .dos { grid-template-columns: minmax(0, 1fr); }
+  .dos, .mitades { grid-template-columns: minmax(0, 1fr); }
   .cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .carro { position: static; }
 }
 @media (max-width: 760px) {
   body { grid-template-columns: minmax(0, 1fr); align-content: start; }
-  .lateral { position: static; height: auto; padding: 14px 10px; gap: 12px; }
+  .lateral { position: static; height: auto; padding: 14px 10px; gap: 12px; overflow: visible; }
   nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   nav a { flex-direction: column; gap: 4px; padding: 8px 4px; font-size: 12px; text-align: center; }
   .pie { margin: 0; grid-template-columns: 1fr auto; align-items: center; font-size: 11px; }

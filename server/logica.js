@@ -121,6 +121,7 @@ export function resumen(db, tienda, hoy = new Date()) {
     "SELECT fecha, -SUM(cantidad) AS q FROM movimiento WHERE tienda = ? AND tipo = 'venta' AND fecha >= ? GROUP BY fecha").all(tienda, fechas[0]).map((v) => [v.fecha, v.q]));
   const merma = db.prepare("SELECT COALESCE(-SUM(cantidad), 0) AS q FROM movimiento WHERE tienda = ? AND tipo = 'ajuste' AND cantidad < 0").get(tienda).q;
   return {
+    reglas: { despacho: DESPACHO, seguridad: SEGURIDAD, cobertura: COBERTURA },
     unidades: suma(inv.map((p) => p.cantidad)),
     valor: suma(inv.map((p) => p.cantidad * p.precio)),
     porReponer: inv.filter((p) => p.sugerido > 0).length,

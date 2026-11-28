@@ -2,6 +2,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import * as L from './logica.js';
+import { reiniciar } from './db.js';
 
 const PUBLICO = new URL('../public/', import.meta.url);
 // Lista cerrada de archivos: la dirección pedida nunca se convierte en una ruta del disco.
@@ -15,11 +16,24 @@ const ARCHIVOS = {
 const CABECERAS = {
   'Content-Security-Policy': "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
   'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'no-referrer',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   'Cache-Control': 'no-store',
 };
 
 const LIMITE = 20_000; // bytes
+const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
+
+// Límite de frecuencia: como máximo `tope` escrituras por minuto.
+function crearFreno(tope) {
+  let desde = 0;
+  let van = 0;
+  return () => {
+    if (Date.now() - desde >= 60_000) { desde = Date.now(); van = 0; }
+    return ++van <= tope;
+  };
+}
 
 async function leerJson(req) {
   // Exigir JSON impide que un formulario de otro sitio envíe datos.
@@ -61,7 +75,8 @@ export function crearUf(pedir = fetch) {
   };
 }
 
-export function crearServidor(db, { uf = crearUf() } = {}) {
+export function crearServidor(db, { uf = crearUf(), tope = 300 } = {}) {
+  const permitir = crearFreno(tope);
   const GET = {
     '/api/tiendas': () => db.prepare('SELECT id, nombre FROM tienda ORDER BY id').all(),
     '/api/resumen': (t) => L.resumen(db, t),
@@ -75,6 +90,7 @@ export function crearServidor(db, { uf = crearUf() } = {}) {
     '/api/ventas': (d) => L.vender(db, d),
     '/api/ordenes': (d) => L.aprobar(db, d),
     '/api/conteos': (d) => L.contar(db, d),
+    '/api/reiniciar': () => { reiniciar(db); return { listo: true }; },
   };
 
   return createServer(async (req, res) => {
@@ -84,24 +100,30 @@ export function crearServidor(db, { uf = crearUf() } = {}) {
     };
     try {
       // Solo se atiende a nombres locales (evita que otra página apunte su dominio a este equipo).
-      if (!/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.host ?? '')) return responder(403, { error: 'Origen no permitido' });
+      if (!LOCAL.test(req.headers.host ?? '')) return responder(403, { error: 'Origen no permitido' });
       const url = new URL(req.url, 'http://localhost');
+      const recibo = url.pathname.match(/^\/api\/ordenes\/(\d{1,9})\/recibir$/);
+      const esArchivo = Object.hasOwn(ARCHIVOS, url.pathname);
+      const metodos = [
+        (esArchivo || Object.hasOwn(GET, url.pathname)) && 'GET',
+        (recibo || Object.hasOwn(POST, url.pathname)) && 'POST',
+      ].filter(Boolean);
+      if (!metodos.length) return responder(404, { error: 'No encontrado' });
+      if (!metodos.includes(req.method)) {
+        res.setHeader('Allow', metodos.join(', '));
+        return responder(405, { error: 'Método no permitido' });
+      }
       if (req.method === 'GET') {
-        if (Object.hasOwn(ARCHIVOS, url.pathname)) {
-          const [nombre, tipo] = ARCHIVOS[url.pathname];
-          return responder(200, await readFile(new URL(nombre, PUBLICO)), tipo);
-        }
-        if (Object.hasOwn(GET, url.pathname)) return responder(200, await GET[url.pathname](url.searchParams.get('tienda')));
+        if (!esArchivo) return responder(200, await GET[url.pathname](url.searchParams.get('tienda')));
+        const [nombre, tipo] = ARCHIVOS[url.pathname];
+        return responder(200, await readFile(new URL(nombre, PUBLICO)), tipo);
       }
-      if (req.method === 'POST') {
-        const recibo = url.pathname.match(/^\/api\/ordenes\/(\d{1,9})\/recibir$/);
-        if (recibo) {
-          await leerJson(req);
-          return responder(200, L.recibir(db, Number(recibo[1])));
-        }
-        if (Object.hasOwn(POST, url.pathname)) return responder(201, POST[url.pathname](await leerJson(req)));
-      }
-      responder(404, { error: 'No encontrado' });
+      const origen = req.headers.origin;
+      if (origen !== undefined && origen !== `http://${req.headers.host}`) return responder(403, { error: 'Origen no permitido' });
+      if (!permitir()) return responder(429, { error: 'Demasiadas solicitudes. Espere un minuto.' });
+      const cuerpo = await leerJson(req);
+      if (recibo) return responder(200, L.recibir(db, Number(recibo[1])));
+      return responder(201, POST[url.pathname](cuerpo));
     } catch (e) {
       if (e instanceof L.ErrorDeUso) return responder(e.estado, { error: e.message });
       console.error(e);

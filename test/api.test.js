@@ -92,3 +92,20 @@ test('la UF se lee del servicio externo y tolera su caída', async () => {
   const mal = crearUf(async () => { throw new Error('sin red'); });
   assert.deepEqual(await mal(), { disponible: false });
 });
+
+test('rechaza métodos no previstos, orígenes ajenos y exceso de solicitudes', async () => {
+  assert.equal((await fetch(base + '/api/ventas')).status, 405);
+  assert.equal((await fetch(base + '/api/tiendas', { method: 'DELETE' })).status, 405);
+  assert.equal((await pedir('/api/reiniciar', {}, { 'Content-Type': 'application/json', Origin: 'http://otro.example' })).estado, 403);
+  const corto = crearServidor(abrir(':memory:'), { tope: 2 });
+  await new Promise((ok) => corto.listen(0, '127.0.0.1', ok));
+  const enviar = () => fetch(`http://localhost:${corto.address().port}/api/ordenes/999/recibir`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+  assert.deepEqual([(await enviar()).status, (await enviar()).status, (await enviar()).status], [404, 404, 429]);
+  corto.close();
+});
+
+test('reiniciar devuelve los datos de ejemplo', async () => {
+  assert.equal((await pedir('/api/reiniciar', {})).estado, 201);
+  assert.equal((await pedir('/api/movimientos?tienda=T01')).datos.length, 0);
+  assert.equal((await pedir('/api/ordenes?tienda=T01')).datos.length, 0);
+});

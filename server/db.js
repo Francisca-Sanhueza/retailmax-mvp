@@ -57,8 +57,25 @@ export function abrir(ruta = ':memory:', hoy = new Date()) {
       id INTEGER PRIMARY KEY AUTOINCREMENT, tienda TEXT NOT NULL, sku TEXT NOT NULL, cantidad INTEGER NOT NULL,
       estado TEXT NOT NULL CHECK (estado IN ('en_camino','recibida')), creada TEXT NOT NULL, recibida TEXT);
   `);
-  if (db.prepare('SELECT COUNT(*) AS n FROM tienda').get().n === 0) sembrar(db, hoy);
+  // Si los datos de ejemplo no llegan hasta ayer, se generan de nuevo para que la predicción tenga sentido.
+  const ayer = dia(new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - 1, 12));
+  const ultima = db.prepare("SELECT MAX(fecha) AS f FROM movimiento WHERE detalle = 'Historial POS'").get().f;
+  if (ultima !== ayer) reiniciar(db, hoy);
   return db;
+}
+
+// Borra todo y vuelve a cargar los datos de ejemplo.
+export function reiniciar(db, hoy = new Date()) {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    for (const tabla of ['movimiento', 'transaccion', 'orden', 'stock', 'producto', 'tienda']) db.exec(`DELETE FROM ${tabla}`);
+    db.exec('DELETE FROM sqlite_sequence');
+    sembrar(db, hoy);
+    db.exec('COMMIT');
+  } catch (e) {
+    db.exec('ROLLBACK');
+    throw e;
+  }
 }
 
 // 28 días de ventas pasadas y un stock inicial en el que algunos productos ya piden reposición.
@@ -68,7 +85,6 @@ function sembrar(db, hoy) {
   const insP = db.prepare('INSERT INTO producto VALUES (?, ?, ?, ?)');
   const insS = db.prepare('INSERT INTO stock VALUES (?, ?, ?)');
   const insM = db.prepare("INSERT INTO movimiento (tienda, sku, tipo, cantidad, detalle, fecha, hora) VALUES (?, ?, 'venta', ?, 'Historial POS', ?, ?)");
-  db.exec('BEGIN');
   for (const [id, nombre] of TIENDAS) insT.run(id, nombre);
   for (const p of PRODUCTOS) insP.run(p[0], p[1], p[2], p[3]);
   TIENDAS.forEach(([tienda, , factor]) => {
@@ -82,5 +98,4 @@ function sembrar(db, hoy) {
       insS.run(tienda, sku, Math.round(base * factor * dias));
     });
   });
-  db.exec('COMMIT');
 }

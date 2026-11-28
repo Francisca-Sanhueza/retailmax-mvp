@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MVP académico de inventario perpetuo para RetailMax">
   <title>RetailMax | Inventario perpetuo</title>
   <link rel="icon" href="/icono.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/estilos.css">
@@ -10,24 +11,27 @@
 </head>
 <body>
   <aside class="lateral">
-    <div class="marca"><span class="logo" aria-hidden="true">R</span><div><strong>RetailMax</strong><small>Inventario perpetuo</small></div></div>
+    <div class="marca"><img src="/icono.svg" alt="" width="40" height="40"><div><strong>RetailMax</strong><small>Inventario perpetuo</small></div></div>
     <nav id="menu" aria-label="Secciones">
-      <a href="#panel">Panel</a>
-      <a href="#venta">Punto de venta</a>
-      <a href="#inventario">Inventario</a>
-      <a href="#reposicion">Reposición</a>
-      <a href="#conteo">Conteo</a>
-      <a href="#movimientos">Movimientos</a>
+      <a href="#panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 8h6V4h-6z"/></svg><span>Panel</span></a>
+      <a href="#venta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6.2M9 20h.01M17 20h.01"/></svg><span>Vender</span></a>
+      <a href="#inventario"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9"/></svg><span>Inventario</span></a>
+      <a href="#reposicion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19h.01M17 19h.01"/></svg><span>Reposición</span></a>
+      <a href="#conteo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H5v16h14V5h-4M8.5 14l2.5 2.5 4.5-5"/></svg><span>Conteo</span></a>
+      <a href="#movimientos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span>Movimientos</span></a>
     </nav>
-    <p class="aviso">Datos de ejemplo. SAP Retail y el POS están simulados.</p>
+    <div class="pie">
+      <p>Datos de ejemplo. SAP Retail y el POS están simulados.</p>
+      <button id="reiniciar" type="button">Reiniciar datos de ejemplo</button>
+    </div>
   </aside>
   <div class="principal">
     <header>
-      <h1 id="titulo">Panel</h1>
+      <div><h1 id="titulo">Panel</h1><p id="bajada"></p></div>
       <div class="controles">
         <span id="uf" class="chip" title="Valor de la Unidad de Fomento">UF: consultando</span>
         <label>Tienda <select id="tienda"></select></label>
-        <button id="enlace" type="button" class="boton claro" aria-pressed="false">Conectado</button>
+        <button id="enlace" type="button" class="enlace" aria-pressed="false">En línea</button>
       </div>
     </header>
     <main id="vista" tabindex="-1" aria-live="polite"></main>

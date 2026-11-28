@@ -8,11 +8,15 @@ El caso es de estudio. Los datos son de ejemplo y las integraciones con SAP Reta
 
 Requiere Node.js 24 o superior. No usa paquetes externos, por lo que no hay nada que instalar.
 
+En Windows, haga doble clic en `iniciar.bat`. En cualquier sistema:
+
 ```
 npm start
 ```
 
-Después abra http://localhost:3000. La base de datos se crea sola en `datos/` con 28 días de ventas de ejemplo. Para volver al estado inicial, detenga el servidor y borre la carpeta `datos/`.
+Después abra http://localhost:3000 y deje abierta la ventana del servidor: si se cierra, la página deja de responder.
+
+La base de datos se crea sola en `datos/` con 28 días de ventas de ejemplo. El botón **Reiniciar datos de ejemplo** vuelve al estado inicial. Al iniciar en un día posterior, los datos de ejemplo se generan de nuevo para que lleguen hasta el día anterior.
 
 Con el servidor en marcha, en otra terminal se puede simular un punto de venta externo:
 
@@ -50,6 +54,7 @@ npm test
 | `POST /api/conteos` | Registra un conteo físico y ajusta diferencias |
 | `GET /api/movimientos?tienda=T01` | Últimos movimientos |
 | `GET /api/motivos` | Motivos de ajuste |
+| `POST /api/reiniciar` | Restaura los datos de ejemplo |
 | `GET /api/uf` | Valor de la UF consumido desde mindicador.cl, con findic.cl como respaldo |
 
 ## Reglas de negocio
@@ -63,11 +68,11 @@ npm test
 ## Guion de demostración (3 minutos)
 
 1. Panel: indicadores y alertas de reposición.
-2. Punto de venta: registrar una venta, pasar a sin conexión, vender y reconectar.
-3. Reposición: aprobar una orden sugerida y recibirla.
+2. Vender: registrar una venta, pasar a sin conexión, vender y reconectar.
+3. Reposición: aprobar una orden sugerida (o todas) y recibirla.
 4. Conteo: registrar una diferencia pequeña y revisar la merma.
 5. Movimientos: mostrar la trazabilidad de cada paso.
 
 ## Alcance
 
-Es un prototipo para ejecutar en el propio equipo: escucha solo en `127.0.0.1` y no tiene usuarios ni contraseñas. Antes de publicarlo en internet habría que agregar autenticación, permisos por tienda, cifrado en tránsito y respaldos.
+Es un prototipo para ejecutar en el propio equipo: escucha solo en `127.0.0.1` y no tiene usuarios ni contraseñas. Las escrituras aceptan solo JSON del mismo origen, con un máximo de 300 por minuto. Antes de publicarlo en internet habría que agregar autenticación, permisos por tienda, cifrado en tránsito y respaldos.
